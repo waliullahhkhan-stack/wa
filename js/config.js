@@ -1,2 +1,6 @@
-// For live saving, paste your Supabase Project URL and publishable (anon) key between the quotes.
-window.CONFIG = { url: '', key: '' };
+// Add your Supabase Project URL and Publishable key below.
+// Do not put a Supabase secret/service_role key in this file.
+window.CONFIG = {
+  url: 'https://vbojdfdjeryctnahsjde.supabase.co',
+  key: 'sb_publishable_RzkbNvZnLFWfxmV4_08RsQ_qqwcyIWg'
+};

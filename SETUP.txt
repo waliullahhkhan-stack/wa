@@ -1,17 +1,40 @@
-CONNECT LIVE SAVING (one time)
-1. Create a free account and project at supabase.com.
-2. SQL Editor > New query > paste everything below the line > Run.
-3. Authentication > Users > Add user: email admin@portfolio.example, password Admin@123, tick Auto Confirm.
-4. Authentication settings: turn OFF "Allow new users to sign up".
-5. Copy the Project URL and publishable (anon) key into js/config.js, between the quotes. Never use the secret key.
-6. Upload all files to your hosting, open admin.html, log in as admin and change the password.
---------------------------------------------------
-create table public.site (id int primary key, data jsonb not null);
-alter table public.site enable row level security;
-grant select on public.site to anon, authenticated;
-grant insert, update on public.site to authenticated;
-create policy "read" on public.site for select using (true);
-create policy "add" on public.site for insert to authenticated with check (auth.jwt()->>'email' = 'admin@portfolio.example');
-create policy "edit" on public.site for update to authenticated using (auth.jwt()->>'email' = 'admin@portfolio.example');
-insert into storage.buckets (id, name, public) values ('media','media',true);
-create policy "upload" on storage.objects for insert to authenticated with check (bucket_id = 'media' and auth.jwt()->>'email' = 'admin@portfolio.example');
+WALIULLAH PORTFOLIO: SUPABASE + ADMIN PANEL SETUP
+
+IMPORTANT: This project already includes its Supabase connection code in js/config.js and js/store.js.
+Do NOT add a separate supabase.js file or extra Supabase CDN script. The website uses Supabase REST/Auth directly.
+
+A. ADD YOUR SUPABASE KEYS
+1. Open js/config.js in Notepad.
+2. Replace PASTE_YOUR_SUPABASE_PROJECT_URL_HERE with your Supabase Project URL.
+3. Replace PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE with your Supabase Publishable key.
+4. Keep the quote marks. Save the file.
+5. Never use the Secret key or service_role key in website files.
+
+B. CREATE DATABASE AND STORAGE RULES
+1. In Supabase, open SQL Editor > New query.
+2. Open supabase-setup.sql from this project, copy all its contents into SQL Editor, and click Run.
+
+C. CREATE THE ADMIN ACCOUNT
+1. Supabase > Authentication > Users > Add user.
+2. Email: admin@portfolio.example
+3. Set a strong private password and confirm/auto-confirm the user.
+4. If you choose a different email, you must also replace admin@portfolio.example in js/store.js and in supabase-setup.sql, then run the SQL again.
+5. Supabase Authentication settings: disable public sign-ups after creating the admin user.
+
+D. OPEN THE ADMIN PANEL
+1. Deploy the complete extracted project folder to Vercel. Keep index.html and admin.html at the project root.
+2. Open https://YOUR-DOMAIN/admin.html
+3. Username field: enter admin
+4. Password: use the password you set for the Supabase admin user.
+5. Change the password from the Admin Panel after the first login if needed.
+
+E. HOW IT WORKS
+- Admin changes are saved in the Supabase public.site table.
+- Public website pages read the saved content from that table.
+- Uploaded images are stored in the public media Storage bucket.
+- Admin access is protected by Supabase Authentication and Row Level Security.
+
+NOTE
+- The website needs to be hosted on Vercel or another HTTPS web host for the live setup. Opening index.html directly with file:// is not a reliable test for hosted Supabase behavior.
+- The sample content is shown until the first admin save creates the site row.
+- Keep the Project URL and Publishable key in js/config.js. The Publishable key is intended for browser use; the Secret/service_role key is not.
