@@ -1,0 +1,17 @@
+CONNECT LIVE SAVING (one time)
+1. Create a free account and project at supabase.com.
+2. SQL Editor > New query > paste everything below the line > Run.
+3. Authentication > Users > Add user: email admin@portfolio.example, password Admin@123, tick Auto Confirm.
+4. Authentication settings: turn OFF "Allow new users to sign up".
+5. Copy the Project URL and publishable (anon) key into js/config.js, between the quotes. Never use the secret key.
+6. Upload all files to your hosting, open admin.html, log in as admin and change the password.
+--------------------------------------------------
+create table public.site (id int primary key, data jsonb not null);
+alter table public.site enable row level security;
+grant select on public.site to anon, authenticated;
+grant insert, update on public.site to authenticated;
+create policy "read" on public.site for select using (true);
+create policy "add" on public.site for insert to authenticated with check (auth.jwt()->>'email' = 'admin@portfolio.example');
+create policy "edit" on public.site for update to authenticated using (auth.jwt()->>'email' = 'admin@portfolio.example');
+insert into storage.buckets (id, name, public) values ('media','media',true);
+create policy "upload" on storage.objects for insert to authenticated with check (bucket_id = 'media' and auth.jwt()->>'email' = 'admin@portfolio.example');
