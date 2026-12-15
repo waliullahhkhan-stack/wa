@@ -1,0 +1,65 @@
+SEO UPDATE: WHAT CHANGED (your content, prices, names and text were NOT changed)
+
+1. DOMAIN (do this before going live)
+   Open every file and replace  https://YOUR-DOMAIN.com  with your real website address
+   (for example https://waliullahkhan.com). Find and Replace in Notepad++ or VS Code
+   "Replace in Files" does it in one click. It appears in: all 6 page .html files,
+   robots.txt and sitemap.xml.
+
+2. EVERY PAGE (index, portfolio, services, about, awards, contact)
+   - New keyword-first <title> (60 characters or less)
+   - New meta description (160 characters or less)
+   - Canonical tag, robots meta, Open Graph + Twitter share tags
+   - JSON-LD structured data (Person, WebSite, WebPage, BreadcrumbList)
+   - Favicon + Apple touch icon, theme color, preconnect to Supabase (faster loading)
+   - <noscript> fix: the page is no longer blank when JavaScript is off
+   - Navigation: aria-label, aria-current on the active link, working aria-expanded on the menu button
+
+3. H1 TAGS (one per page)
+   - Home: "Waliullah Khan" + "Video Editor and Content Creator" are now both inside the H1 (looks identical)
+   - About: "About Waliullah Khan, Video Editor"
+   - Awards: "Video Editing Awards and Achievements"
+   - Portfolio, Services, Contact already had strong H1s (kept)
+
+4. IMAGES
+   - Headshot alt text now "Waliullah Khan, video editor and content creator" (no more "placeholder")
+   - Photos uploaded from the admin keep this alt text; project images load lazily
+   - NEW assets/og-image.png (1200x630 share image) - replace it with a real photo/banner later
+
+5. NEW FILES: robots.txt, sitemap.xml, vercel.json (admin.html noindex header + basic security headers)
+
+6. ADMIN PANEL
+   - Page text > "SEO title" / "SEO meta description" / headings still work. The built-in text list
+     (js/content.js) was updated to the new wording, and the share tags update when you edit the title/description.
+   - If you already saved page text in the admin before this update, those old saved edits will override
+     the new SEO title/description on that page. Open that page's text in the admin and re-save it.
+
+AFTER DEPLOY: add the site to Google Search Console and submit https://YOUR-DOMAIN.com/sitemap.xml
+
+------------------------------------------------------------
+UPDATE 2: ADMIN EDITING, SOCIAL ICONS, WHATSAPP BUTTON
+
+A. Admin panel - change everything from video editing to SEO and Graphic Design
+   - Dashboard > "Menu, logo and footer text": edit logo name, menu labels and footer line
+   - Dashboard > "SEO profile for Google": job title, short bio, topics (used in the page structured data / schema)
+   - Every page's text now has clear labels (SEO title, SEO meta description, Main heading (H1), ...)
+   - Every list (services, projects, categories, awards, testimonials, milestones, skills, brands) has a
+     "Tick all Delete boxes" button, so you can remove all sample items fast and add your own.
+     Tip: delete the projects first and save, then delete the categories.
+   - Contact and social links: WhatsApp, Facebook, Instagram, X, LinkedIn and the budget ranges of the contact form
+     (you can type @username for Instagram and X)
+
+B. Footer social icons
+   Facebook, Instagram, X and LinkedIn icons sit on the right side of the footer on every page.
+   An icon is shown only when you add its link in the admin panel (Contact and social links).
+   The Contact page shows the same networks as buttons.
+
+C. WhatsApp on the Contact page
+   The number is no longer shown. A WhatsApp button (icon + the word "WhatsApp") sits under the email.
+   Clicking it opens a WhatsApp chat with your number. Numbers like 01712345678 become 8801712345678 automatically.
+
+D. NOTE about search/social previews
+   Facebook, WhatsApp, LinkedIn and X read the page HTML without running JavaScript, so the <title>, description and
+   share tags inside the HTML files still say "Video Editor". When your final SEO / Graphic Design wording is ready,
+   send it to me and I will put it into the HTML files too (best for SEO). Google runs JavaScript, so it already
+   sees what you save in the admin panel.

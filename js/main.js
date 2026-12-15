@@ -1,6 +1,6 @@
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 // mobile nav
-$('.burger').onclick=()=>$('nav ul').classList.toggle('open');
+$('.burger').onclick=()=>{const o=$('nav ul').classList.toggle('open');$('.burger').setAttribute('aria-expanded',o)};
 // staggered reveal on scroll
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
 $$('section:not(.hero)').forEach(s=>$$('.rv',s).forEach((el,i)=>{el.style.setProperty('--i',Math.min(i,6));io.observe(el)}));

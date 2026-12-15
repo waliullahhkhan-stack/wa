@@ -38,3 +38,28 @@ NOTE
 - The website needs to be hosted on Vercel or another HTTPS web host for the live setup. Opening index.html directly with file:// is not a reliable test for hosted Supabase behavior.
 - The sample content is shown until the first admin save creates the site row.
 - Keep the Project URL and Publishable key in js/config.js. The Publishable key is intended for browser use; the Secret/service_role key is not.
+
+F. WHAT YOU CAN ADD, EDIT AND DELETE IN THE ADMIN PANEL
+Open admin.html, log in, and use the Dashboard tiles:
+- Page text: the words on every page.
+- Services and prices, Portfolio projects, Portfolio categories, Home featured work, Home "What I do" cards,
+  Awards, Client testimonials, About milestones, About skills, Brand names.
+  In each list: edit any item, tick "Delete this item" to remove it, or fill the empty card at the bottom to add one.
+  Press "+ Add another" to add several new items in one go, then press Save changes.
+  "Show this item first" moves an item to the top of its list.
+- Portfolio categories: add SEO, Graphic Design or anything else. Each project picks one category.
+  A category can only be deleted when no project uses it.
+- Menu, logo and footer text, SEO profile for Google (job title, bio, topics), Profile photos,
+  Contact and social links (WhatsApp, Facebook, Instagram, X, LinkedIn, budget ranges), Color theme, Change password.
+- In every list there is a "Tick all Delete boxes" button: use it to remove all sample items quickly, then fill in your own.
+- Footer icons and the WhatsApp button appear only after you paste the link/number in Contact and social links.
+
+G. GOOD TO KNOW
+- If you saved content before this version, your saved content stays. New parts (for example the SEO and Graphic Design
+  categories) are added from the built-in samples, so edit or delete the sample items in the admin.
+- Contact form: the first message sent from the live website makes FormSubmit email an activation link to your contact
+  email. Click that link once, or messages will not arrive.
+- The admin login now renews itself while you work. If it ever ends, just log in again.
+- If the internet or Supabase is down, visitors see the last copy of your website saved in their browser.
+- Supabase free projects can be paused when they are not used for a long time. If your website shows sample content,
+  open your Supabase dashboard and restore the project.

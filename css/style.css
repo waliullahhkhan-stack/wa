@@ -240,3 +240,14 @@ a.crow:hover{border-color:color-mix(in srgb,var(--orange) 60%,transparent);box-s
 .th .art img,.thumb .art img{width:100%;height:100%;object-fit:cover}.ico img{width:100%;height:100%;object-fit:cover;border-radius:inherit}
 
 .photo img{height:auto}.crow b{word-break:normal;overflow-wrap:anywhere}
+
+/* SEO: role line lives inside the H1 but looks the same */
+.hero h1{margin-bottom:1.3rem}.hero h1 .role{display:block;margin:.4rem 0 0;font-family:Manrope,system-ui,sans-serif;letter-spacing:normal;text-transform:none}
+
+/* contact: WhatsApp button, footer social icons */
+.wa:not([hidden]){display:flex}
+.wabtn svg{fill:#25d366}.wabtn:hover{border-color:#25d366;box-shadow:0 12px 30px -14px #25d366}
+.soc:empty{display:none}
+.tiles .card{cursor:pointer}
+
+.gmailbtn{width:fit-content}.gmailbtn svg{fill:#ea4335}.gmailbtn:hover{border-color:#ea4335;box-shadow:0 12px 30px -14px #ea4335}
