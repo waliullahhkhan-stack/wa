@@ -9,21 +9,15 @@ form.addEventListener('submit',async e=>{
   if(location.protocol==='file:'){form.reset();say(`Success (preview only), ${first}! Nothing was sent. Messages are delivered after the website is uploaded.`,true);return}
   send.disabled=true;send.textContent='Sending…';st.textContent='';
   try{
-    const key=(window.CONFIG&&CONFIG.web3forms)||'';
-    let ok=false,msg='';
-    if(key){
-      // Web3Forms: delivers straight to the Gmail inbox the key was created with
-      const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:key,subject:'New project inquiry from '+d.name,from_name:'Portfolio website',name:d.name,email:d.email,project_type:d.type,budget:d.budget,message:d.message,botcheck:''})});
-      const j=await r.json().catch(()=>({}));ok=r.ok&&j.success===true;msg=j.message||'';
-    }else{
-      // fallback: FormSubmit (needs a one-time activation link sent to your Gmail)
-      const r=await fetch('https://formsubmit.co/ajax/'+encodeURIComponent(to),{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({...d,_subject:'New project inquiry from '+d.name,_template:'table',_captcha:'false'})});
-      const j=await r.json().catch(()=>({}));ok=r.ok&&String(j.success)==='true';msg=j.message||'';
-    }
-    if(!ok){console.error('Contact form error:',msg);throw new Error(msg)}
+    const r=await fetch('https://formsubmit.co/ajax/'+encodeURIComponent(to),{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({...d,_subject:'New project inquiry from '+d.name,_template:'table',_captcha:'false'})});
+    const j=await r.json();
+    if(!r.ok||String(j.success)!=='true')throw new Error(j.message||'');
     form.reset();say(`Thanks, ${first}! Your message has been sent.`,true);
   }catch(err){
-    say('Sorry, your message was not sent'+(err.message?' ('+err.message+')':'')+'. Please email me directly at '+to+'.',false);
+    // AJAX failed (e.g. form not activated yet): send it as a normal FormSubmit page post, which also shows the activation step
+    const f=document.createElement('form');f.method='POST';f.action='https://formsubmit.co/'+encodeURIComponent(to);
+    Object.entries({...d,_subject:'New project inquiry from '+d.name,_template:'table',_captcha:'false',_next:location.href.split('#')[0]}).forEach(([k,v])=>{const i=document.createElement('input');i.type='hidden';i.name=k;i.value=v;f.append(i)});
+    document.body.append(f);say('Sending your message…',true);f.submit();return;
   }
   send.disabled=false;send.textContent='Send message';
 });
