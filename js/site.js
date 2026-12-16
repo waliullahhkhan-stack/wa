@@ -12,8 +12,10 @@ const SKIP='svg,option,.sgrid,.awards,.pgrid,.work,.cards,.track,.marq,.tl,.skil
 const walk=document.createTreeWalker(one('main'),NodeFilter.SHOW_TEXT);
 for(let n;n=walk.nextNode();) if(!n.parentElement.closest(SKIP)&&val(n.data)!==undefined) n.data=n.data.replace(n.data.trim(),()=>val(n.data));
 const meta=(sel,v)=>{const x=one(sel);if(x)x.content=v};
-const t0=val(document.title); if(t0!==undefined){document.title=t0;meta('meta[property="og:title"]',t0);meta('meta[name="twitter:title"]',t0)}
-const m=one('meta[name=description]'); if(m){const d0=val(m.content); if(d0!==undefined){m.content=d0;meta('meta[property="og:description"]',d0);meta('meta[name="twitter:description"]',d0)}}
+// SEO title and meta description: the values saved in the admin panel (c.seo) win; the built-in page text is the fallback
+const sp=(c.seo||{})[page]||{};
+const t0=sp.title||val(document.title); if(t0){document.title=t0;meta('meta[property="og:title"]',t0);meta('meta[name="twitter:title"]',t0)}
+const m=one('meta[name=description]'); if(m){const d0=sp.description||val(m.content); if(d0){m.content=d0;meta('meta[property="og:description"]',d0);meta('meta[name="twitter:description"]',d0)}}
 const gl=c.text.global||{}, rewrite=r=>{if(!r)return;const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);for(let n;n=w.nextNode();){const k=n.data.trim();if(k&&Object.hasOwn(gl,k)&&!n.parentElement.closest('svg'))n.data=n.data.replace(k,()=>gl[k])}};
 rewrite(one('header'));rewrite(one('footer'));
 all('[data-to]').forEach(e=>{const v=val(e.getAttribute('data-to'));if(v!==undefined)e.setAttribute('data-to',v)});
@@ -21,15 +23,14 @@ all('[data-to]').forEach(e=>{const v=val(e.getAttribute('data-to'));if(v!==undef
 const ph='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>';
 const art=p=>`<div class="art" style="${esc(p.style||'background:linear-gradient(135deg,var(--orange),var(--blue))')}">${p.image?`<img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy" decoding="async">`:''}</div>`;
 const ico=i=>`<div class="ico">${i.image?`<img src="${esc(i.image)}" alt="${esc(i.title)}" loading="lazy" decoding="async">`:i.icon||ph}</div>`;
-const play='<span class="play"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M7 4l13 8-13 8z"/></svg></span>';
 const cat=Object.fromEntries(c.categories.map(x=>[x.id,x.name]));
 const fill=(sel,list,f)=>{const e=one(sel);if(!e)return;e.innerHTML=list.map(f).join('');const sec=e.closest('section');if(sec)sec.hidden=!list.length};
 fill('.sgrid',c.services,v=>`<article class="scard rv">${ico(v)}<h3>${esc(v.title)}</h3><p>${esc(v.desc)}</p><div class="tags">${(v.tags||'').split(',').filter(t=>t.trim()).map(t=>`<span>${esc(t.trim())}</span>`).join('')}</div><div class="price"><div><small>Starting at</small><strong>${esc(v.price)}<em>${esc(v.unit)}</em></strong></div><a class="btn ghost" href="contact.html">Get a quote</a></div></article>`);
 fill('.cards',c.highlights,v=>`<div class="card rv">${v.icon||ph}<h3>${esc(v.title)}</h3><p>${esc(v.desc)}</p></div>`);
 fill('.awards',c.awards,v=>`<article class="acard rv">${ico(v)}<div><div class="ahead"><h3>${esc(v.title)}</h3>${v.year?`<span class="year">${esc(v.year)}</span>`:''}</div><p class="by">${esc(v.by)}</p><p class="why">${esc(v.why)}</p></div></article>`);
 const tabs=one('.tabs'); if(tabs)tabs.innerHTML='<span class="pill"></span><button class="tab" role="tab" data-f="all" aria-selected="true">All work</button>'+c.categories.map(x=>`<button class="tab" role="tab" data-f="${esc(x.id)}" aria-selected="false">${esc(x.name)}</button>`).join('');
-fill('.pgrid',c.projects,v=>`<div class="pcard rv" data-cat="${esc(v.cat)}"><button class="pc" aria-haspopup="dialog"><div class="th">${art(v)}${play}</div><div class="body"><span class="chip">${esc(cat[v.cat]||'Other')}</span><h3>${esc(v.title)}</h3><p>${esc(v.desc)}</p></div></button></div>`);
-fill('.work',c.featured,v=>`<a class="thumb rv" href="portfolio.html" aria-label="${esc(v.title)}">${art(v)}${play}<div class="cap"><b>${esc(v.title)}</b><small>${esc(v.desc)}</small></div></a>`);
+fill('.pgrid',c.projects,v=>`<div class="pcard rv" data-cat="${esc(v.cat)}"><button class="pc" aria-haspopup="dialog"><div class="th">${art(v)}</div><div class="body"><span class="chip">${esc(cat[v.cat]||'Other')}</span><h3>${esc(v.title)}</h3><p>${esc(v.desc)}</p></div></button></div>`);
+fill('.work',c.featured,v=>`<a class="thumb rv" href="portfolio.html" aria-label="${esc(v.title)}">${art(v)}<div class="cap"><b>${esc(v.title)}</b><small>${esc(v.desc)}</small></div></a>`);
 fill('.track',c.testimonials,v=>`<div class="quote"><div><p>“${esc(v.quote)}”</p><cite>${esc(v.name)}<span>${esc(v.role)}</span></cite></div></div>`);
 let b=c.brands.map(x=>x.name).filter(Boolean),base=[...b]; while(base.length&&base.length<8)base=base.concat(b);
 fill('.marq div',[...base,...base],v=>`<span>${esc(v)}</span>`);

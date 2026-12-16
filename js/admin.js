@@ -17,6 +17,7 @@ const CONTACT={email:'Contact email',whatsapp:'WhatsApp number with country code
 const SEO={job:'Your job title for Google, e.g. SEO Expert and Graphic Designer',bio:'Short bio for Google (1 or 2 sentences)',topics:'Topics you are an expert in (separate with commas), e.g. SEO, Technical SEO, Logo design, Branding'};
 const label=(id,i,v)=>id==='global'?'Text: '+v:i===0?'SEO title (best under 60 characters)':i===1?'SEO meta description (best under 160 characters)':i===2?'Main heading (H1)':id==='index'&&i===3?'Role shown under the name (also part of the H1)':'Text: '+(v.length>50?v.slice(0,50)+'…':v);
 let c, view='home', note='';
+const isSeo=(id,i)=>id!=='global'&&i<2;
 const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'category';
 const field=(n,l,v,type='text')=>`<label class="fld"><span>${esc(l)}</span>${type==='area'||String(v).length>70?`<textarea name="${n}">${esc(v)}</textarea>`:`<input type="${type==='num'?'number':type==='password'?'password':'text'}" name="${n}" value="${esc(v)}"${type==='num'?' min="0" max="100"':''}>`}</label>`;
 const image=(n,cur)=>`<label class="fld"><span>Image</span>${cur?`<img src="${esc(cur)}" alt="">`:''}<input type="file" name="${n}" accept="image/*"></label>${cur?`<p><label><input type="checkbox" name="rm_${n}"> Remove image</label></p>`:''}`;
@@ -28,7 +29,7 @@ function draw(){
   const [kind,id]=view.split(':'); let body='';
   const wrap=(title,inner)=>`<h2>${title}</h2><form class="fpanel" data-do="save">${inner}<button class="btn">Save changes</button></form>`;
   if(kind==='home')body=`<h1>Dashboard</h1><p class="mission">Changing the website to SEO and Graphic Design? Go through the tiles below: <b>Page text</b> for every page, then open each list (services, projects, categories, awards, testimonials...) and press <b>Tick all Delete boxes</b>, fill in your own items and press Save changes. Do not forget <b>SEO profile for Google</b> and <b>Contact and social links</b>.</p><h2>Page text</h2><div class="tiles">${Object.entries(PAGES).map(([k,n])=>tile('text:'+k,n+' page')).join('')}</div><h2>Add, edit or delete</h2><div class="tiles">${Object.entries(LISTS).map(([k,l])=>tile(k,l.t)).join('')}</div><h2>Design and settings</h2><div class="tiles">${tile('text:global','Menu, logo and footer text')}${tile('seo','SEO profile for Google')}${tile('photos','Profile photos')}${tile('contact','Contact and social links')}${tile('theme','Color theme')}${tile('password','Change password')}</div>`;
-  if(kind==='text')body=wrap(id==='global'?'Menu, logo and footer text':PAGES[id]+' page text',STRINGS[id].map((v,i)=>field('t'+i,label(id,i,v),c.text[id]?.[v]??v)).join(''));
+  if(kind==='text')body=wrap(id==='global'?'Menu, logo and footer text':PAGES[id]+' page text',STRINGS[id].map((v,i)=>field('t'+i,label(id,i,v),isSeo(id,i)?(c.seo?.[id]?.[i?'description':'title']||v):c.text[id]?.[v]??v)).join(''));
   if(kind==='seo')body=wrap('SEO profile for Google',Object.entries(SEO).map(([k,l])=>field(k,l,c.settings[k]||'',k==='job'?'text':'area')).join('')+'<p class="mission">Google reads this to understand who you are. It is also added to your pages as structured data (schema).</p>');
   if(LISTS[kind]){const L=LISTS[kind],items=c[kind];body=`<h2>${L.t}</h2><p class="mission">${L.hint||'Edit any item, tick Delete to remove it, or fill the empty card at the bottom to add a new one. Then press Save changes.'}</p>${kind==='projects'?'<button class="btn ghost" data-go="categories">Portfolio categories</button>':''}<form data-do="save"><input type="hidden" name="count" value="${items.length+1}">${items.map((it,i)=>card(kind,it,i)).join('')}${card(kind,null,items.length)}<button type="button" class="btn ghost" data-more="${kind}">+ Add another</button><button type="button" class="btn ghost" data-delall>Tick all &quot;Delete&quot; boxes</button><button class="btn">Save changes</button></form>`}
   if(kind==='photos')body=wrap('Profile photos','<h3>Home page</h3>'+image('photo_home',c.settings.photo_home)+'<h3>About page</h3>'+image('photo_about',c.settings.photo_about));
@@ -55,7 +56,11 @@ app.onsubmit=e=>{e.preventDefault();const f=e.target,d=new FormData(f),g=n=>Stri
     f.querySelectorAll('button').forEach(x=>x.disabled=true);
     const n=structuredClone(c),[kind,id]=view.split(':');
     const pic=async(name,old)=>{const file=d.get(name);return file&&file.size?Store.upload(file):d.has('rm_'+name)?'':old||''};
-    if(kind==='text'){n.text[id]={};STRINGS[id].forEach((v,i)=>{if(g('t'+i)!==v)n.text[id][v]=g('t'+i)})}
+    if(kind==='text'){n.text[id]={};n.seo={...n.seo};const sp={};
+      STRINGS[id].forEach((v,i)=>{const x=g('t'+i);
+        if(isSeo(id,i)){if(x&&x!==v)sp[i?'description':'title']=x}   // SEO title / meta description (empty = use the built-in one)
+        else if(x!==v)n.text[id][v]=x});
+      if(id!=='global'){if(Object.keys(sp).length)n.seo[id]=sp;else delete n.seo[id]}}
     if(LISTS[kind]){const L=LISTS[kind],first=[],rest=[];
       for(let i=0;i<+d.get('count');i++){const old=c[kind][i];if(d.has('del'+i)||(!old&&!g(L.k+i)))continue;
         const item={...old};

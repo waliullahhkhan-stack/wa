@@ -26,7 +26,11 @@ async function api(path,o={}){
   return r.status===204||r.status===201?null:r.json();
 }
 // saved data may be older than this version of the site: fill any missing parts from the defaults
-const merge=d=>{const b=structuredClone(DEFAULTS);return d?{...b,...d,settings:{...b.settings,...d.settings},text:{...b.text,...d.text}}:b};
+// Old built-in Video Editor SEO profile. If the database still holds one of these exact old defaults, the new default is used instead (anything you typed yourself is never replaced).
+const OLD_SEO={job:"Video Editor and Content Creator",bio:"Professional video editor with 5 years of experience turning raw footage into stories that hook.",topics:"Video editing, YouTube video editing, Short-form video editing, Color grading, Sound design, YouTube channel management"};
+const merge=d=>{const b=structuredClone(DEFAULTS);if(!d)return b;const m={...b,...d,settings:{...b.settings,...d.settings},text:{...b.text,...d.text},seo:{...d.seo}};
+  for(const k in OLD_SEO)if(m.settings[k]===OLD_SEO[k])m.settings[k]=b.settings[k];
+  return m};
 const cached=()=>{try{const d=JSON.parse(localStorage.getItem('site_cache'));return d?merge(d):null}catch{return null}};
 async function load(){
   let d;

@@ -1,0 +1,10 @@
+SEO FIX (homepage identity: SEO Expert & Graphic Designer)
+
+1. Homepage <title>, meta description, Open Graph, Twitter Card and JSON-LD now use:
+   Title: Waliullah Khan | SEO Expert & Graphic Designer
+   Description: Waliullah Khan is an SEO Expert and Graphic Designer specializing in Technical SEO, Local SEO, Google Maps Optimization, Keyword Research, SEO Strategy, Website Optimization, and Professional Graphic Design.
+2. All https://YOUR-DOMAIN.com placeholders replaced with https://waliullahkhan.cv (canonical, og:url, og:image, JSON-LD, robots.txt, sitemap.xml).
+3. Site-wide structured data (Person / WebSite) and the headshot alt text no longer say Video Editor.
+4. Admin Panel > Home page text > "SEO title" and "SEO meta description" are now stored per page in the database (site.seo) and applied to <title>, meta description, og/twitter tags and JSON-LD. They no longer depend on matching the exact old HTML text.
+5. If the database still contains the OLD built-in Video Editor SEO profile (job / bio / topics), the new defaults are used. Anything you typed yourself is kept.
+6. NOT changed: page body text, H1s, images (including assets/og-image.png), other pages' titles/descriptions, layout, colors, projects.
