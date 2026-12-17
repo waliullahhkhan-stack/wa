@@ -6,7 +6,7 @@ slate:['Slate Purple','#17151f','#211e2d','#353047','#f4f1fb','#a7a0bb','#a78bfa
 emerald:['Emerald Dark','#0d1613','#14211c','#24382f','#ecf7f1','#93aba0','#34d399','#fbbf24']};
 const theme=k=>['bg','panel','line','text','muted','orange','blue'].forEach((n,i)=>document.documentElement.style.setProperty('--'+n,(THEMES[k]||THEMES.charcoal)[i+1]));
 const svg=p=>'<svg viewBox="0 0 24 24">'+p+'</svg>';
-const ICONS={film:svg('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/>'),cut:svg('<path d="M4 6h16M4 18h16M8 6v12M16 6v12M4 12h16"/>'),color:svg('<circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18" opacity=".5"/><circle cx="12" cy="12" r="3"/>'),channel:svg('<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M10 8.5l5 2.5-5 2.5z"/>'),motion:svg('<path d="M5 19L19 5M9 5h10v10"/><circle cx="6" cy="6" r="2"/>'),reels:svg('<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>'),trophy:svg('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/>'),star:svg('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'),mic:svg('<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M9 21h6"/>'),search:svg('<circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/>'),pen:svg('<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>'),chat:svg('<path d="M21 12a8 8 0 01-11.8 7L4 20l1.1-4.9A8 8 0 1121 12z"/>')};
+const ICONS={pin:svg('<path d="M12 21s-7-6-7-11a7 7 0 0114 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'),chart:svg('<path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/>'),motion:svg('<path d="M5 19L19 5M9 5h10v10"/><circle cx="6" cy="6" r="2"/>'),phone:svg('<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>'),trophy:svg('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/>'),star:svg('<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'),mic:svg('<rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M9 21h6"/>'),search:svg('<circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/>'),pen:svg('<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>'),chat:svg('<path d="M21 12a8 8 0 01-11.8 7L4 20l1.1-4.9A8 8 0 1121 12z"/>')};
 const token=()=>S.getItem('token');
 const keep=j=>{S.setItem('token',j.access_token);S.setItem('refresh',j.refresh_token||'');S.setItem('exp',Date.now()+(j.expires_in-60)*1000)};
 async function refresh(){
@@ -26,10 +26,25 @@ async function api(path,o={}){
   return r.status===204||r.status===201?null:r.json();
 }
 // saved data may be older than this version of the site: fill any missing parts from the defaults
-// Old built-in Video Editor SEO profile. If the database still holds one of these exact old defaults, the new default is used instead (anything you typed yourself is never replaced).
-const OLD_SEO={job:"Video Editor and Content Creator",bio:"Professional video editor with 5 years of experience turning raw footage into stories that hook.",topics:"Video editing, YouTube video editing, Short-form video editing, Color grading, Sound design, YouTube channel management"};
-const merge=d=>{const b=structuredClone(DEFAULTS);if(!d)return b;const m={...b,...d,settings:{...b.settings,...d.settings},text:{...b.text,...d.text},seo:{...d.seo}};
-  for(const k in OLD_SEO)if(m.settings[k]===OLD_SEO[k])m.settings[k]=b.settings[k];
+// old page addresses (about.html, index.html ...) become the clean ones, also in content saved earlier
+const cleanUrl=u=>{const m=String(u||'').trim().match(/^(?:(?:https?:\/\/(?:www\.)?waliullahkhan\.cv)?\/|\.\/)?(index|home|portfolio|services|about|awards|contact)(?:\.html)?\/?([?#].*)?$/i);
+  if(!m)return u; const p=m[1].toLowerCase(); return '/'+(p==='index'||p==='home'?'':p)+(m[2]||'')};
+const tidy=d=>{const fix=(o,k)=>{if(o&&o[k])o[k]=cleanUrl(o[k])}, h=d.header;
+  if(h){fix(h,'btnUrl');for(const k of ['nav','items','socials'])(h[k]||[]).forEach(x=>fix(x,'url'))}
+  (d.services||[]).forEach(x=>fix(x,'ctaUrl'));return d};
+// Content saved by the previous version of the site is replaced with the new defaults; other saved content is kept.
+const STALE=/video|youtube|\breels?\b|footage|colou?r grad|sound design|channel management|vlog|podcast|documentary|\bfilm|editor|editing|cinematic|tiktok|sample client/i;
+const stale=v=>STALE.test(JSON.stringify(v??''));
+const merge=d=>{const b=structuredClone(DEFAULTS);if(!d)return b;
+  d=tidy(structuredClone(d));
+  if(!d.svc2)d={...d,services:migrateServices(d.services),svc2:true};d.services=addNewServices(d);
+  const m={...b,...d,settings:{...b.settings,...d.settings},text:{...d.text},seo:{...d.seo}};
+  if(d.v)return m; // saved by this version: never overwrite
+  for(const k of ['services','highlights','awards','testimonials','timeline','skills'])if(stale(m[k]))m[k]=b[k];
+  for(const k of ['projects','featured','categories'])if(stale(m[k])){const own=m[k].filter(x=>!stale(x)&&!b[k].some(y=>y.title===x.title&&y.name===x.name));m[k]=[...b[k],...own]}
+  if((m.brands||[]).some(x=>['Northbeam','Lumen Studio','Aurora Media','Pulse Fit'].includes(x.name)))m.brands=b.brands;
+  for(const k of ['job','bio','topics'])if(stale(m.settings[k])||m.settings[k]===(d.settings||{})[k]&&/^(SEO Expert|Waliullah Khan is an SEO Expert|SEO, Technical SEO, Local)/.test(m.settings[k]))m.settings[k]=b.settings[k];
+  for(const k of ['text','seo'])for(const p in m[k])if(stale(m[k][p]))delete m[k][p];
   return m};
 const cached=()=>{try{const d=JSON.parse(localStorage.getItem('site_cache'));return d?merge(d):null}catch{return null}};
 async function load(){
@@ -39,6 +54,7 @@ async function load(){
   return merge(d);
 }
 async function save(d){
+  d.v=2;d.dm=true;
   if(!live)return localStorage.setItem('site',JSON.stringify(d));
   await api('/rest/v1/site',{method:'POST',headers:{'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({id:1,data:d})});
   try{localStorage.setItem('site_cache',JSON.stringify(d))}catch{}
@@ -61,5 +77,12 @@ async function upload(file){
   return url+'/storage/v1/object/public/media/'+name;
 }
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-window.Store={live,THEMES,ICONS,theme,load,cached,save,login,password,upload,esc,token};
+const NETS=['facebook','linkedin','youtube','instagram','x'];
+// header settings: saved values, or a starting point built from what the site already shows
+const header=c=>{if(c.header)return c.header;const s=c.settings,g=c.text.global||{};
+  return {bar:true,logo:g['Waliullah Khan']??'Waliullah Khan',logoImg:'',btnText:'',btnUrl:'/contact',colors:{},
+  nav:['Home|/','Portfolio|/portfolio','Services|/services','About|/about','Awards|/awards','Contact|/contact'].map(x=>{const [a,url]=x.split('|');return {label:g[a]??a,url}}),
+  items:[['phone',s.phone],['email',s.email],['pin',s.address]].filter(x=>x[1]&&!/example/.test(x[1])).map(([icon,text])=>({icon,text,url:''})),
+  socials:NETS.filter(k=>s[k]).map(k=>({net:k,url:s[k]}))}};
+window.Store={header,NETS,live,THEMES,ICONS,theme,load,cached,save,login,password,upload,esc,token};
 })();

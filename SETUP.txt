@@ -23,7 +23,7 @@ C. CREATE THE ADMIN ACCOUNT
 
 D. OPEN THE ADMIN PANEL
 1. Deploy the complete extracted project folder to Vercel. Keep index.html and admin.html at the project root.
-2. Open https://YOUR-DOMAIN/admin.html
+2. Open https://YOUR-DOMAIN/admin
 3. Username field: enter admin
 4. Password: use the password you set for the Supabase admin user.
 5. Change the password from the Admin Panel after the first login if needed.
@@ -42,7 +42,8 @@ NOTE
 F. WHAT YOU CAN ADD, EDIT AND DELETE IN THE ADMIN PANEL
 Open admin.html, log in, and use the Dashboard tiles:
 - Page text: the words on every page.
-- Services and prices, Portfolio projects, Portfolio categories, Home featured work, Home "What I do" cards,
+- Services and service pages: add, edit, order, publish or delete services, including included features, reasons, packages, images and SEO.
+- Portfolio projects, Portfolio categories, Home featured work, Home "What I do" cards,
   Awards, Client testimonials, About milestones, About skills, Brand names.
   In each list: edit any item, tick "Delete this item" to remove it, or fill the empty card at the bottom to add one.
   Press "+ Add another" to add several new items in one go, then press Save changes.
