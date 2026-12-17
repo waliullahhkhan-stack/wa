@@ -89,6 +89,7 @@ const ldEl=one('script[type="application/ld+json"]');
 if(ldEl)try{const j=JSON.parse(ldEl.textContent),title=document.title,desc=(one('meta[name=description]')||{}).content||'',tp=String(s.topics||'').split(',').map(x=>x.trim()).filter(Boolean);
   for(const o of j['@graph']){
     if(o['@type']==='Person'){o.name=nm;if(s.job)o.jobTitle=s.job;if(s.bio)o.description=s.bio;if(tp.length)o.knowsAbout=tp;else delete o.knowsAbout;if(links.length)o.sameAs=links.map(k=>s[k]);else delete o.sameAs}
+    else if(o['@type']==='Organization'){o.name=nm;if(links.length)o.sameAs=links.map(k=>s[k]);else delete o.sameAs}
     else if(o['@type']==='WebSite'){o.name=nm;if(s.job)o.description=s.job+' portfolio'}
     else if(/Page$/.test(o['@type'])){o.name=title;o.description=desc}
   }

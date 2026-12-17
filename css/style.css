@@ -304,3 +304,6 @@ header nav ul.dd{width:320px;text-align:left}
 .bigprice{margin-bottom:.4rem}.bigprice strong,.pp{font:800 2rem Unbounded,sans-serif;color:var(--orange)}
 .packs{margin-top:1.8rem}.packs ul{padding-left:1.1rem;color:var(--muted);margin-top:.8rem}
 @media(max-width:900px){.shero .wrap{grid-template-columns:1fr}header nav ul.dd{width:100%}button.ddb{display:block;width:100%;text-align:left;padding:.8rem 0}}
+
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.legal{max-width:760px}.legal h2{font-size:1.25rem;margin:1.6rem 0 .5rem}.legal a{color:var(--blue);text-decoration:underline}

@@ -29,6 +29,6 @@ module.exports=async(req,res)=>{
   html=html.replace(/<style id="hide">body\{opacity:0\}<\/style>/,'').replace('</head>',()=>extra+'<style>.rv{opacity:1;transform:none}</style></head>').replace('<main></main>',()=>'<main>'+body+'</main>');
   res.statusCode=status;
   res.setHeader('Content-Type','text/html; charset=utf-8');
-  res.setHeader('Cache-Control','s-maxage=60, stale-while-revalidate=600');
+  res.setHeader('Cache-Control','s-maxage=300, stale-while-revalidate=86400');
   res.end(html);
 };
